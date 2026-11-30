@@ -184,6 +184,11 @@ nav.tabs button.on{color:var(--accent)}
 .doc .x{border:0;background:var(--badSoft);color:var(--bad);border-radius:8px;width:30px;height:30px;font-weight:700}
 .adddoc{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
 .adddoc select{border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--card);font-size:15px}
+.pick{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.pick:last-child{border-bottom:0}
+.pick input{width:20px;height:20px;accent-color:var(--accent);flex:none;margin:0}
+.pick .main{flex:1;min-width:0;display:flex;flex-direction:column}
+.pick .main b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .palette{display:flex;flex-wrap:wrap;gap:8px}
 .palette button{width:30px;height:30px;border-radius:50%;border:3px solid var(--card);background:var(--c);box-shadow:0 0 0 1px var(--line)}
 .palette button.on{box-shadow:0 0 0 2px var(--ink)}
@@ -395,6 +400,6 @@ html.is-locked #app,html.is-locked #layer,html.is-locked #nav{visibility:hidden}
 <div id="app"></div>
 <div id="layer"></div>
 
-<script src="app.js?v=17"></script>
+<script src="app.js?v=18"></script>
 </body>
 </html>

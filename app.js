@@ -17,7 +17,7 @@ const CFG = {
   graph: 'https://graph.microsoft.com/v1.0',
   folder: 'Documents/02 ACCOUNTS/Villa Renovation/Reno App',
   folderLabel: 'Villa Renovation › Reno App',
-  version: '1.1',
+  version: '1.2',
 };
 // The one address registered with Microsoft. Any other spelling of it (no slash, capitals,
 // index.html, the old reno-accounts name) is sent here first, so sign-in always matches.
@@ -742,6 +742,7 @@ function paymentsView() {
 function vendorsView() {
   const stats = sortVendors(vendorStats().filter(v => v.name), S.sort.vendors);
   return `<div class="stack">
+    <button class="btn sec wide" data-act="vendor-pdf">📄 Export statement PDF</button>
     <div class="sortbar"><span>${stats.length} vendor${stats.length === 1 ? '' : 's'}</span>${sortControl('vendors')}</div>
     <div class="list">${stats.map(v => vendorRow(v, totalSpent())).join('') || '<div class="empty">No vendors yet.</div>'}</div>
   </div>`;
@@ -760,6 +761,7 @@ function vendorDetailView(name) {
       <div class="small muted">${esc([v?.trade, v?.phone].filter(Boolean).join(' · ') || 'No trade or phone saved')}</div></div>
     </div>
     <button class="btn wide" style="background:${c}" data-act="add-payment" data-vendor="${esc(name)}">＋ Add payment to ${esc(name.split(' ')[0])}</button>
+    ${s.count ? `<button class="btn sec wide" data-act="vendor-pdf" data-name="${esc(name)}">📄 Statement PDF</button>` : ''}
     <div class="grid2 grid4">
       <div class="tile"><div class="lbl">Total paid</div><div class="val num">${inr(s.total)}</div></div>
       <div class="tile"><div class="lbl">Payments</div><div class="val num">${s.count}</div></div>
@@ -1108,7 +1110,8 @@ function accountSheet() {
       <div class="kv"><span>Daily backups</span><span>${esc(locShort())} › Backups</span></div>
       <button class="btn sec wide" style="margin-top:10px" id="a-folder">📁 Change folder…</button>
       <button class="btn sec wide" style="margin-top:10px" id="a-sync">↻ Sync now</button>
-      <button class="btn sec wide" style="margin-top:8px" id="a-export">⬇︎ Export to Excel</button></div>
+      <button class="btn sec wide" style="margin-top:8px" id="a-export">⬇︎ Export to Excel</button>
+      <button class="btn sec wide" style="margin-top:8px" id="a-pdf">📄 Vendor statement PDF</button></div>
     <div class="group"><h4>Your data</h4>
       <div class="kv"><span>Payments</span><span>${d.payments.length} · ${inr(totalSpent())}</span></div>
       <div class="kv"><span>Vendors</span><span>${d.vendors.length}</span></div>
@@ -1129,6 +1132,7 @@ function accountSheet() {
   $('#a-folder').onclick = () => changeFolderSheet();
   $('#a-sync').onclick = async () => { await pull(true); toast('Up to date'); closeSheet(); };
   $('#a-export').onclick = exportExcel;
+  $('#a-pdf').onclick = () => statementSheet();
   $('#a-lock').onclick = () => lockSettingsSheet();
   $('#a-theme').onclick = e => { const b = e.target.closest('[data-theme-v]'); if (!b) return; setTheme(b.dataset.themeV);
     $('#a-theme').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); };
@@ -1185,6 +1189,163 @@ async function exportExcel() {
     X.writeFile(wb, `Reno App ${todayStr()}.xlsx`);
   } catch (e) { toast(e.message); }
 }
+
+/* ---------------- vendor statement PDF ---------------- */
+const PDF_LIBS = ['https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js',
+  'https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js'];
+let pdfLibsP = null;
+function loadPdfLibs() {
+  if (window.jspdf?.jsPDF?.API?.autoTable) return Promise.resolve();
+  return pdfLibsP ||= (async () => { for (const s of PDF_LIBS) await loadScript(s); })()
+    .catch(() => { pdfLibsP = null; throw new Error('Could not load the PDF tool. Check your connection.'); });
+}
+/** Built-in PDF fonts have no ₹ sign, so statements show "Rs." */
+const rs = n => (n < 0 ? '-' : '') + 'Rs. ' + inrF.format(Math.abs(Math.round(+n || 0)));
+
+/** Picker: choose vendors and an optional date range, then build one PDF. */
+function statementSheet(preset) {
+  loadPdfLibs().catch(() => {});                       // start downloading while the user picks
+  const stats = sortVendors(vendorStats().filter(v => v.name && v.count), 'name');
+  if (!stats.length) { toast('No vendor payments yet.'); return; }
+  const chosen = new Set(preset ? [preset] : []);
+  openSheet('Vendor statement (PDF)', `
+    <div class="group"><h4>Period</h4>
+      <div class="two"><div class="field" style="margin:0"><label>From</label><input type="date" id="st-from"></div>
+      <div class="field" style="margin:0"><label>To</label><input type="date" id="st-to"></div></div>
+      <div class="small faint" style="margin-top:8px">Leave blank for all payments.</div></div>
+    <div class="group"><h4 style="display:flex;justify-content:space-between;align-items:center">Vendors
+      <span><button type="button" class="linkbtn" id="st-all" style="font-size:13px">Select all</button> · <button type="button" class="linkbtn" id="st-none" style="font-size:13px">Clear</button></span></h4>
+      <div id="st-list">${stats.map(v => `<label class="pick"><input type="checkbox" value="${esc(v.name)}" ${chosen.has(v.name) ? 'checked' : ''}>
+        <span class="av" style="--c:${vendorColor(v.name)};width:32px;height:32px;font-size:12px">${esc(initials(v.name))}</span>
+        <span class="main"><b>${esc(v.name)}</b><span class="small faint">${v.count} payment${v.count === 1 ? '' : 's'}${v.trade ? ' · ' + esc(v.trade) : ''}</span></span>
+        <span class="num small" style="font-weight:700">${inr(v.total)}</span></label>`).join('')}</div>
+      <div class="small muted" id="st-count" style="margin-top:8px"></div></div>`, {
+    saveLabel: 'Create PDF',
+    onSave: async () => {
+      const names = [...document.querySelectorAll('#st-list input:checked')].map(i => i.value);
+      const from = $('#st-from').value, to = $('#st-to').value;
+      if (!names.length) { toast('Choose at least one vendor.'); return false; }
+      if (from && to && from > to) { toast('“From” is after “To”.'); return false; }
+      try {
+        toast('Making the PDF…');
+        await loadPdfLibs();
+        const { blob, fileName } = buildStatementPdf(names, from, to);
+        setTimeout(() => statementReady(blob, fileName), 0);   // after this sheet closes
+      } catch (e) { toast(e.message); return false; }
+    },
+  });
+  const list = $('#st-list');
+  const count = () => { const n = list.querySelectorAll('input:checked').length; $('#st-count').textContent = n ? `${n} of ${stats.length} selected` : 'None selected'; };
+  list.addEventListener('change', count);
+  $('#st-all').onclick = () => { list.querySelectorAll('input').forEach(i => i.checked = true); count(); };
+  $('#st-none').onclick = () => { list.querySelectorAll('input').forEach(i => i.checked = false); count(); };
+  count();
+}
+
+/** Second step with a fresh tap, because iPhone only allows Share straight after a tap. */
+function statementReady(blob, fileName) {
+  const file = new File([blob], fileName, { type: 'application/pdf' });
+  const canShare = !!(navigator.canShare && navigator.canShare({ files: [file] }));
+  const url = URL.createObjectURL(blob);
+  openSheet('Statement ready', `
+    <div style="text-align:center;padding:6px 0 14px"><div style="font-size:44px">📄</div><b style="word-break:break-word">${esc(fileName)}</b>
+      <div class="small faint">${Math.max(1, Math.round(blob.size / 1024))} KB</div></div>
+    ${canShare ? `<button class="btn wide" id="st-share">📤 Share or Save to Files</button>` : ''}
+    <button class="btn ${canShare ? 'sec ' : ''}wide" style="margin-top:8px" id="st-dl">⬇︎ Download PDF</button>
+    <a class="btn sec wide" style="margin-top:8px;text-decoration:none" href="${url}" target="_blank" rel="noopener">👁 Open PDF</a>`, { noSave: true });
+  if (canShare) $('#st-share').onclick = () => navigator.share({ files: [file], title: fileName }).catch(() => {});
+  $('#st-dl').onclick = () => { const a = document.createElement('a'); a.href = url; a.download = fileName; document.body.appendChild(a); a.click(); a.remove(); };
+}
+
+function buildStatementPdf(names, from, to) {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+  const W = doc.internal.pageSize.getWidth(), M = 40;
+  const inRange = p => (!from || (p.date || '') >= from) && (!to || (p.date || '') <= to);
+  const period = from || to ? `${from ? shortDate(from) : 'Start'} to ${to ? shortDate(to) : shortDate(todayStr())}` : 'All payments';
+  const made = new Date().toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+  const ink = [15, 23, 42], muted = [100, 116, 139], accent = [15, 118, 110], line = [226, 232, 240];
+  const rows = names.map(name => {
+    const v = D().vendors.find(x => x.name === name) || {};
+    const pays = sortPayments(D().payments.filter(p => p.vendor === name && inRange(p)), 'oldest');
+    const sum = f => pays.filter(f).reduce((s, p) => s + (+p.amount || 0), 0);
+    return { name, trade: v.trade || '', phone: v.phone || '', pays, total: sum(() => true), paid: sum(p => !p.status || p.status === 'Paid') };
+  });
+  const grand = rows.reduce((s, r) => s + r.total, 0);
+
+  const header = (title, sub) => {
+    doc.setFillColor(...accent); doc.rect(0, 0, W, 6, 'F');
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(18); doc.setTextColor(...ink); doc.text(title, M, 46);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(...muted);
+    doc.text('Reno App · ' + CFG.folderLabel.split(' › ')[0], W - M, 40, { align: 'right' });
+    doc.text('Made ' + made, W - M, 53, { align: 'right' });
+    if (sub) { doc.setFontSize(10.5); doc.text(sub, M, 64); }
+    doc.setDrawColor(...line); doc.line(M, 76, W - M, 76);
+    return 96;
+  };
+  const tableStyle = {
+    margin: { left: M, right: M, bottom: 50 }, theme: 'plain',
+    styles: { font: 'helvetica', fontSize: 9, textColor: ink, cellPadding: { top: 5, bottom: 5, left: 4, right: 4 }, lineColor: line, lineWidth: { bottom: 0.5 } },
+    headStyles: { fillColor: [241, 245, 249], textColor: muted, fontStyle: 'bold', fontSize: 8.5 },
+    footStyles: { fillColor: [241, 245, 249], textColor: ink, fontStyle: 'bold' },
+  };
+  const rightCols = n => Object.fromEntries(n.map(i => [i, { halign: 'right' }]));
+  // Headings and totals follow their column's alignment
+  const alignAll = (cols, extra) => c => { const h = cols[c.column.index]?.halign; if (h) c.cell.styles.halign = h; extra && extra(c); };
+
+  // Summary page when more than one vendor
+  if (rows.length > 1) {
+    let y = header('Vendor statement summary', `Period: ${period} · ${rows.length} vendors`);
+    doc.autoTable({ ...tableStyle, startY: y,
+      head: [['Vendor', 'Trade', 'Payments', 'Pending', 'Total']],
+      body: rows.map(r => [r.name, r.trade, String(r.pays.length), r.total - r.paid ? rs(r.total - r.paid) : '–', rs(r.total)]),
+      foot: [['Total', '', String(rows.reduce((s, r) => s + r.pays.length, 0)), '', rs(grand)]],
+      columnStyles: { ...rightCols([2, 3, 4]), 0: { fontStyle: 'bold' } }, didParseCell: alignAll(rightCols([2, 3, 4])) });
+  }
+
+  // One statement per vendor, each starting on a new page
+  rows.forEach((r, i) => {
+    if (rows.length > 1 || i > 0) doc.addPage();
+    let y = header('Vendor statement', `Period: ${period}`);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.setTextColor(...ink); doc.text(r.name, M, y + 4);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(...muted);
+    const info = [r.trade, r.phone].filter(Boolean).join(' · ');
+    if (info) doc.text(info, M, y + 20);
+    y += info ? 38 : 22;
+    // summary boxes
+    const boxes = [['Total', rs(r.total)], ['Paid', rs(r.paid)], ['Pending', rs(r.total - r.paid)], ['Payments', String(r.pays.length)]];
+    const bw = (W - 2 * M - 3 * 10) / 4;
+    boxes.forEach(([l, v], k) => {
+      const x = M + k * (bw + 10);
+      doc.setFillColor(248, 250, 252); doc.setDrawColor(...line); doc.roundedRect(x, y, bw, 46, 6, 6, 'FD');
+      doc.setFontSize(8.5); doc.setTextColor(...muted); doc.text(l.toUpperCase(), x + 10, y + 17);
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(12.5); doc.setTextColor(...(l === 'Pending' && r.total - r.paid ? [180, 83, 9] : ink)); doc.text(v, x + 10, y + 35);
+      doc.setFont('helvetica', 'normal');
+    });
+    y += 64;
+    let run = 0;
+    doc.autoTable({ ...tableStyle, startY: y,
+      head: [['Date', 'Item / category', 'Mode', 'Invoice', 'Status', 'Amount', 'Running total']],
+      body: r.pays.length ? r.pays.map(p => { run += +p.amount || 0;
+        return [shortDate(p.date), [p.item || p.category || 'Payment', p.item && p.category ? p.category : '', p.notes ? 'Note: ' + p.notes : ''].filter(Boolean).join('\n'),
+          p.mode || '', p.invoice || '', p.status || 'Paid', rs(p.amount), rs(run)]; })
+        : [[{ content: 'No payments in this period.', colSpan: 7, styles: { halign: 'center', textColor: muted } }]],
+      foot: r.pays.length ? [['', 'Total', '', '', '', rs(r.total), '']] : undefined,
+      columnStyles: { 0: { cellWidth: 66 }, 2: { cellWidth: 58 }, 3: { cellWidth: 54 }, 4: { cellWidth: 50 }, 5: { halign: 'right', cellWidth: 72 }, 6: { halign: 'right', cellWidth: 78, textColor: muted } },
+      didParseCell: alignAll(r.pays.length ? rightCols([5, 6]) : {}, c => { if (c.section === 'body' && c.column.index === 4 && c.cell.raw && c.cell.raw !== 'Paid') c.cell.styles.textColor = [180, 83, 9]; }) });
+  });
+
+  // Footer on every page
+  const n = doc.getNumberOfPages(), H = doc.internal.pageSize.getHeight();
+  for (let p = 1; p <= n; p++) {
+    doc.setPage(p); doc.setFontSize(8.5); doc.setTextColor(...muted);
+    doc.text('Reno App vendor statement', M, H - 24);
+    doc.text(`Page ${p} of ${n}`, W - M, H - 24, { align: 'right' });
+  }
+  const base = rows.length === 1 ? `Statement - ${r0(rows[0].name)}` : `Vendor statements (${rows.length})`;
+  return { blob: doc.output('blob'), fileName: `${base} ${todayStr()}.pdf` };
+}
+const r0 = s => String(s).replace(/[\\/:*?"<>|]+/g, '-').trim();
 
 /* ---------------- import from the Mac app's folder ---------------- */
 async function importFrom(fileList) {
@@ -1258,6 +1419,7 @@ document.addEventListener('click', e => {
     case 'change-folder': changeFolderSheet(); break;
     case 'account': accountSheet(); break;
     case 'export': exportExcel(); break;
+    case 'vendor-pdf': statementSheet(t.dataset.name); break;
     case 'add-payment': paymentForm(null, t.dataset.vendor); break;
     case 'edit-payment': { const p = D().payments.find(x => x.id === id); if (p) paymentForm(structuredClone(p)); break; }
     case 'open-vendor': S.vendor = t.dataset.name; render(); window.scrollTo(0, 0); break;
