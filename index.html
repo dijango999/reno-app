@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Reno App</title>
 <meta name="description" content="Home renovation accounts, kept in your OneDrive.">
-<meta name="theme-color" content="#0C0E11">
+<meta name="theme-color" content="#050406">
 <script>try{var t=localStorage.getItem("ra.theme")||"glass";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="glass"}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -16,28 +16,28 @@
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <style>
 :root{
-  --bg:#F5F6FA; --card:#FFFFFF; --ink:#0F172A; --muted:#64748B; --faint:#94A3B8; --line:#E8EBF2; --track:#EEF1F6;
-  --accent:#0F766E; --accent2:#0D9488; --accentSoft:#E6F4F2;
-  --good:#16A34A; --goodSoft:#DCFCE7; --warn:#D97706; --warnSoft:#FEF3C7; --bad:#DC2626; --badSoft:#FEE2E2;
+  --bg:#F3F5FA; --card:#FFFFFF; --ink:#050406; --muted:#5A667A; --faint:#8A94A6; --line:#E1E5EC; --track:#E8EBF1;
+  --accent:#3B82F6; --accent2:#60A5FA; --accentSoft:#E3EDFE;
+  --good:#1FA67A; --goodSoft:#DDF3EA; --warn:#D97706; --warnSoft:#FEF3C7; --bad:#F0715F; --badSoft:#FDE6E2;
   --r:16px; --tabh:62px; --safeb:env(safe-area-inset-bottom,0px); --safet:env(safe-area-inset-top,0px);
-  --hdr:rgba(245,246,250,.86); --navbg:rgba(255,255,255,.92); --gh:#FAFBFD; --press:#F8FAFC; --fill:#E9ECF2;
-  --badInk:#991B1B; --warnInk:#92400E; --accentInk:#115E59; --toast:#0F172A; --toastInk:#fff;
+  --hdr:rgba(243,245,250,.86); --navbg:rgba(255,255,255,.92); --gh:#F8F9FC; --press:#F8F9FC; --fill:#E8EBF1;
+  --badInk:#B42318; --warnInk:#92400E; --accentInk:#1D4ED8; --toast:#050406; --toastInk:#fff;
   color-scheme:light;
 }
 /* Dark mode: follows the phone/Mac setting (Auto), or the choice on the Account page. */
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#0B0F17; --card:#151B26; --ink:#E8EDF5; --muted:#9AA6B8; --faint:#6B778A; --line:#232C3A; --track:#232C3A;
-  --accent:#2DD4BF; --accent2:#14B8A6; --accentSoft:#0F2E2B;
-  --good:#4ADE80; --goodSoft:#123220; --warn:#FBBF24; --warnSoft:#3A2C0C; --bad:#F87171; --badSoft:#3B1717;
-  --hdr:rgba(11,15,23,.84); --navbg:rgba(21,27,38,.92); --gh:#121823; --press:#1B2230; --fill:#1E2633;
-  --badInk:#FCA5A5; --warnInk:#FCD34D; --accentInk:#99F6E4; --toast:#E8EDF5; --toastInk:#0B0F17;
+  --bg:#050406; --card:#100F11; --ink:#F3F7FD; --muted:#A3A6B3; --faint:#8A94A6; --line:#1E1D20; --track:#1E1D20;
+  --accent:#3B82F6; --accent2:#60A5FA; --accentSoft:#0E1B33;
+  --good:#2BC490; --goodSoft:#0E2A20; --warn:#FBBF24; --warnSoft:#3A2C0C; --bad:#F0715F; --badSoft:#2E1612;
+  --hdr:rgba(5,4,6,.84); --navbg:rgba(16,15,17,.92); --gh:#0B0A0C; --press:#171618; --fill:#18171A;
+  --badInk:#FCA5A5; --warnInk:#FCD34D; --accentInk:#93C5FD; --toast:#F3F7FD; --toastInk:#050406;
   color-scheme:dark }}
 :root[data-theme="dark"]{
-  --bg:#0B0F17; --card:#151B26; --ink:#E8EDF5; --muted:#9AA6B8; --faint:#6B778A; --line:#232C3A; --track:#232C3A;
-  --accent:#2DD4BF; --accent2:#14B8A6; --accentSoft:#0F2E2B;
-  --good:#4ADE80; --goodSoft:#123220; --warn:#FBBF24; --warnSoft:#3A2C0C; --bad:#F87171; --badSoft:#3B1717;
-  --hdr:rgba(11,15,23,.84); --navbg:rgba(21,27,38,.92); --gh:#121823; --press:#1B2230; --fill:#1E2633;
-  --badInk:#FCA5A5; --warnInk:#FCD34D; --accentInk:#99F6E4; --toast:#E8EDF5; --toastInk:#0B0F17;
+  --bg:#050406; --card:#100F11; --ink:#F3F7FD; --muted:#A3A6B3; --faint:#8A94A6; --line:#1E1D20; --track:#1E1D20;
+  --accent:#3B82F6; --accent2:#60A5FA; --accentSoft:#0E1B33;
+  --good:#2BC490; --goodSoft:#0E2A20; --warn:#FBBF24; --warnSoft:#3A2C0C; --bad:#F0715F; --badSoft:#2E1612;
+  --hdr:rgba(5,4,6,.84); --navbg:rgba(16,15,17,.92); --gh:#0B0A0C; --press:#171618; --fill:#18171A;
+  --badInk:#FCA5A5; --warnInk:#FCD34D; --accentInk:#93C5FD; --toast:#F3F7FD; --toastInk:#050406;
   color-scheme:dark }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
@@ -138,8 +138,8 @@ nav.tabs button.on{color:var(--accent)}
 
 /* Buttons */
 .btn{border:0;border-radius:12px;padding:12px 16px;font-weight:700;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--accent);color:#fff}
-:root[data-theme="dark"] .btn:not(.sec):not(.danger):not(.ghost),:root[data-theme="dark"] .fab{color:#06201D}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn:not(.sec):not(.danger):not(.ghost),:root:not([data-theme="light"]) .fab{color:#06201D}}
+:root[data-theme="dark"] .btn:not(.sec):not(.danger):not(.ghost),:root[data-theme="dark"] .fab{color:#FFFFFF}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn:not(.sec):not(.danger):not(.ghost),:root:not([data-theme="light"]) .fab{color:#FFFFFF}}
 .btn.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 .btn.danger{background:var(--badSoft);color:var(--bad)}
 .btn.ghost{background:none;color:var(--accent);padding:8px 6px}
@@ -226,19 +226,19 @@ nav.tabs button.on{color:var(--accent)}
 
 /* ✨ Glass theme — dark frosted cards, lime accent, mono numbers */
 :root[data-theme="glass"]{
-  --bg:#0C0E11; --card:rgba(255,255,255,.055); --ink:#F2F4F6; --muted:#A0A7B1; --faint:#6F7782; --line:rgba(255,255,255,.085); --track:rgba(255,255,255,.08);
-  --accent:#C9F25C; --accent2:#B5E244; --accentSoft:rgba(201,242,92,.13);
-  --good:#A6E36A; --goodSoft:rgba(166,227,106,.14); --warn:#F5C451; --warnSoft:rgba(245,196,81,.13); --bad:#FF6F6F; --badSoft:rgba(255,111,111,.13);
-  --hdr:rgba(12,14,17,.55); --navbg:rgba(28,31,36,.62); --gh:rgba(255,255,255,.03); --press:rgba(255,255,255,.06); --fill:rgba(255,255,255,.07);
-  --badInk:#FFB1B1; --warnInk:#FBD98C; --accentInk:#DDF7A0; --toast:#C9F25C; --toastInk:#14170F;
+  --bg:#050406; --card:rgba(255,255,255,.045); --ink:#F3F7FD; --muted:#A3A6B3; --faint:#8A94A6; --line:rgba(255,255,255,.09); --track:rgba(255,255,255,.075);
+  --accent:#3B82F6; --accent2:#60A5FA; --accentSoft:rgba(59,130,246,.15);
+  --good:#2BC490; --goodSoft:rgba(43,196,144,.14); --warn:#F5C451; --warnSoft:rgba(245,196,81,.13); --bad:#F0715F; --badSoft:rgba(240,113,95,.13);
+  --hdr:rgba(5,4,6,.55); --navbg:rgba(16,15,17,.62); --gh:rgba(255,255,255,.03); --press:rgba(255,255,255,.06); --fill:rgba(255,255,255,.07);
+  --badInk:#FFB1B1; --warnInk:#FBD98C; --accentInk:#BFDBFE; --toast:#3B82F6; --toastInk:#FFFFFF;
   --r:20px; color-scheme:dark;
 }
 :root[data-theme="glass"] body{
   background:
     radial-gradient(900px 600px at 12% -5%, rgba(120,140,150,.22), transparent 60%),
-    radial-gradient(800px 600px at 95% 10%, rgba(201,242,92,.08), transparent 60%),
+    radial-gradient(800px 600px at 95% 10%, rgba(59,130,246,.08), transparent 60%),
     radial-gradient(1000px 800px at 50% 110%, rgba(90,100,120,.25), transparent 60%),
-    #0C0E11;
+    #050406;
   background-attachment:fixed;
 }
 :root[data-theme="glass"] .card,:root[data-theme="glass"] .tile,:root[data-theme="glass"] .list,:root[data-theme="glass"] .group{
@@ -249,12 +249,12 @@ nav.tabs button.on{color:var(--accent)}
 :root[data-theme="glass"] .num,:root[data-theme="glass"] .tile .val,:root[data-theme="glass"] .hero .big,:root[data-theme="glass"] .row .amt{
   font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:-.02em}
 :root[data-theme="glass"] .hero .big{font-weight:600}
-:root[data-theme="glass"] .btn:not(.sec):not(.danger):not(.ghost),:root[data-theme="glass"] .fab{color:#14170F}
-:root[data-theme="glass"] .fab{box-shadow:0 10px 30px rgba(201,242,92,.25)}
+:root[data-theme="glass"] .btn:not(.sec):not(.danger):not(.ghost),:root[data-theme="glass"] .fab{color:#FFFFFF}
+:root[data-theme="glass"] .fab{box-shadow:0 10px 30px rgba(59,130,246,.25)}
 :root[data-theme="glass"] .btn.sec,:root[data-theme="glass"] .fchip{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1)}
 :root[data-theme="glass"] .iconbtn{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.12)}
-:root[data-theme="glass"] .sheet{background:#121418}
-:root[data-theme="glass"] .sheet-h{background:#16191E}
+:root[data-theme="glass"] .sheet{background:#100F11}
+:root[data-theme="glass"] .sheet-h{background:#141316}
 :root[data-theme="glass"] .field input,:root[data-theme="glass"] .field select,:root[data-theme="glass"] .field textarea{background:rgba(255,255,255,.05)}
 :root[data-theme="glass"] .notice{border:1px solid rgba(255,255,255,.06)}
 :root[data-theme="glass"] .meter,:root[data-theme="glass"] .seg{background:rgba(255,255,255,.07)}
@@ -294,7 +294,7 @@ nav.tabs[hidden]{display:none}
 :root[data-theme="glass"] .seg-in button{border-radius:999px}
 :root[data-theme="glass"] .fchip{border-radius:999px}
 :root[data-theme="glass"] .fchip.on{color:#fff;border-color:transparent}
-:root[data-theme="glass"] .fchip.on .sw{background:var(--c,#C9F25C)}
+:root[data-theme="glass"] .fchip.on .sw{background:var(--c,#3B82F6)}
 :root[data-theme="glass"] .iconbtn{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05));
   box-shadow:inset 0 1px 1px rgba(255,255,255,.5),inset 0 -1px 1px rgba(255,255,255,.12),0 6px 16px rgba(0,0,0,.35);border-color:rgba(255,255,255,.18);
   backdrop-filter:blur(12px) saturate(180%);-webkit-backdrop-filter:blur(12px) saturate(180%)}
@@ -328,7 +328,7 @@ nav.tabs[hidden]{display:none}
 :root[data-theme="glass"] .keypad button,:root[data-theme="glass"] .sortsel{
   background:#23272E;border:1px solid #2F343C;color:var(--ink)}
 /* solid lime for main actions */
-:root[data-theme="glass"] .btn:not(.sec):not(.danger):not(.ghost),:root[data-theme="glass"] .fab{background:#C9F25C;color:#14170F;border:0}
+:root[data-theme="glass"] .btn:not(.sec):not(.danger):not(.ghost),:root[data-theme="glass"] .fab{background:#3B82F6;color:#FFFFFF;border:0}
 :root[data-theme="glass"] .fab{box-shadow:0 6px 18px rgba(0,0,0,.35)}
 /* delete / sign out */
 :root[data-theme="glass"] .btn.danger{background:#3A1F22;color:#FFB4B4;border:0}
@@ -348,8 +348,8 @@ nav.tabs[hidden]{display:none}
 /* capsule bars: grey, with the latest month in lime */
 :root[data-theme="glass"] .bars .stackbar{border-radius:999px;max-width:34px;background:linear-gradient(180deg,rgba(255,255,255,.36),rgba(255,255,255,.14));box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
 :root[data-theme="glass"] .bars .stackbar i{background:transparent !important}
-:root[data-theme="glass"] .bars .col:last-child .stackbar{background:linear-gradient(180deg,#D8FA7A,#B5E244);box-shadow:0 8px 24px rgba(201,242,92,.25)}
-:root[data-theme="glass"] .bars .col:last-child small:first-child{background:#C9F25C;color:#14170F;padding:1px 7px;border-radius:99px;font-weight:700}
+:root[data-theme="glass"] .bars .col:last-child .stackbar{background:linear-gradient(180deg,#60A5FA,#2563EB);box-shadow:0 8px 24px rgba(59,130,246,.25)}
+:root[data-theme="glass"] .bars .col:last-child small:first-child{background:#3B82F6;color:#FFFFFF;padding:1px 7px;border-radius:99px;font-weight:700}
 /* floating pill menu on phones */
 @media (max-width:899px){
   :root[data-theme="glass"] nav.tabs{left:14px;right:14px;bottom:calc(var(--safeb) + 10px);border-radius:999px;border:1px solid rgba(255,255,255,.1);
@@ -357,14 +357,14 @@ nav.tabs[hidden]{display:none}
 
   :root[data-theme="glass"] nav.tabs button{border-radius:999px;margin:5px 0;height:52px;transition:background .25s,color .25s}
   :root[data-theme="glass"] nav.tabs button.on{color:#F2F4F6}
-  :root[data-theme="glass"] nav.tabs button.on svg{color:#C9F25C}
+  :root[data-theme="glass"] nav.tabs button.on svg{color:#3B82F6}
   :root[data-theme="glass"] .fab{bottom:calc(var(--tabh) + var(--safeb) + 28px)}
 }
 @media (min-width:900px){
   :root[data-theme="glass"] nav.tabs{background:rgba(18,20,24,.55);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-right-color:rgba(255,255,255,.07)}
   :root[data-theme="glass"] nav.tabs button{border-radius:14px}
   :root[data-theme="glass"] nav.tabs button.on{color:#F2F4F6}
-  :root[data-theme="glass"] nav.tabs button.on svg{color:#C9F25C}
+  :root[data-theme="glass"] nav.tabs button.on svg{color:#3B82F6}
 }
 :root[data-theme="glass"] header.top.scrolled{border-bottom-color:rgba(255,255,255,.06)}
 
@@ -387,6 +387,6 @@ html.is-locked #app,html.is-locked #layer,html.is-locked #nav{visibility:hidden}
 <div id="app"></div>
 <div id="layer"></div>
 
-<script src="app.js?v=19"></script>
+<script src="app.js?v=20"></script>
 </body>
 </html>
